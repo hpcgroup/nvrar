@@ -53,7 +53,6 @@ PIP_NO_BUILD_ISOLATION=1 pip install -v -e .
 
 If building wheels in a clean environment, scikit-build-core will fetch CMake/Ninja as needed (per `pyproject.toml`).
 
----
 
 ## ⚡ Quick Start
 After install, verify the extension loads and initialize a communicator on a `torch.distributed` process group.
@@ -68,7 +67,6 @@ print("NVRAR available:", NVRAR_AVAILABLE)
 
 For multi-rank runs, you can use `torchrun` to initialize ranks and then use the provided tuning script.
 
----
 
 ## 🎛️ Tuning Kernel Parameters
 The tuner explores grid configurations for `(num_blocks, threads_per_block, chunk_bytes)` and validates correctness and latency across ranks.
@@ -122,6 +120,8 @@ The library uses a per-user cache directory for tuned parameters (see `nvrar/con
 - `NVRAR_CACHE_DIR`: overrides cache directory for tuned files.
 - `NVSHMEM_ALLREDUCE_CONFIG`: path to a JSON file with per-size best parameters.
 
+
+--- 
 
 ## 📄 License
 Apache-2.0 WITH LLVM-exception. See `LICENSE`.
