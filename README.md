@@ -1,15 +1,18 @@
-## 🚀 NVRAR: NVSHMEM-based Low-Latency All-Reduce for LLM Inference
+## 🚀 NVRAR: NVSHMEM-based Recursive All-Reduce for Low-Latency LLM Inference
 
-NVRAR is a PyTorch extension that implements a low-latency, GPU-resident all-reduce using NVSHMEM. It targets model-parallel and inference-time collectives where minimizing latency is critical. The project builds a Python module (`nvrar`) with CUDA/C++ kernels and a thin CMake-based build powered by scikit-build-core.
+NVRAR is a PyTorch extension that implements a low-latency, GPU-resident
+all-reduce using NVSHMEM. It targets the small-message inter-node regime, aiming
+to minimize inference latency in the *Decode* phase of LLM inference when using
+tensor parallelism. The project builds a Python module (`nvrar`) with CUDA/C++
+kernels and a thin CMake-based build powered by scikit-build-core.
 
 ### ✨ Features
 - **NVSHMEM-backed** device-initiated collectives
-- **Low-latency all-reduce** for small to mid-sized messages
+- **Low-latency hierarchical all-reduce** for small messages based on recursive reduce across nodes
 - **Preallocated-tensor API** for avoiding per-call allocations
 - **PyTorch integration** via `torch.distributed` for UID exchange and synchronization
 - Tuning script to discover best kernel launch parameters per message size and dtype
 
----
 
 ## 🧰 Prerequisites
 You will need the following on your system:
@@ -24,7 +27,6 @@ You will need the following on your system:
 
 Note: The CMake build detects CUDA architecture but in case of failure, use `-DCMAKE_CUDA_ARCHITECTURES=<arch no. like 80/90>` to override.
 
----
 
 ## 📦 Installation
 You can install from the repo root using pip. Ensure `NVSHMEM_HOME` (or `NVSHMEM_ROOT`) is set and that your PyTorch matches your CUDA.
@@ -96,7 +98,6 @@ Notes:
 - The tuner uses NCCL via `torch.distributed` for UID broadcast and reductions.
 - On success, best-per-size configs can be written into the cache directory (see below) and auto-resolved by the library.
 
----
 
 ## 🧩 Using the Library
 High-level flow:
@@ -109,7 +110,6 @@ The package exports helpers in `nvrar`:
 - `NVRAR_CACHE_DIR`: path used to store tuned parameter JSON files
 - `resolve_params(num_gpus, dtype)`: selects tuned parameters or defaults
 
----
 
 ## 🗄️ Cache and Configuration
 The library uses a per-user cache directory for tuned parameters (see `nvrar/config_paths.py`).
@@ -118,25 +118,10 @@ The library uses a per-user cache directory for tuned parameters (see `nvrar/con
 - Env override (for direct JSON path): `NVSHMEM_ALLREDUCE_CONFIG`
 - Default tuned filename key: `tuning_{world_size}gpu_{dtype}.json`
 
----
-
-## 🌐 Environment Variables
-- `NVSHMEM_HOME` or CMake `-DNVSHMEM_ROOT` must point to your NVSHMEM install.
+#### 🌐 Environment Variables
 - `NVRAR_CACHE_DIR`: overrides cache directory for tuned files.
 - `NVSHMEM_ALLREDUCE_CONFIG`: path to a JSON file with per-size best parameters.
 
----
-
-## 🛠️ Development
-Build from source with verbose CMake output:
-
-```bash
-export NVSHMEM_HOME=<path to nvshmem>
-export CMAKE_ARGS="-DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_BUILD_TYPE=Release"
-python -m pip install -e .
-```
-
----
 
 ## 📄 License
 Apache-2.0 WITH LLVM-exception. See `LICENSE`.
