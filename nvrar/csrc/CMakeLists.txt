@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.17)
 project(nvshmem_comm_cuda LANGUAGES CXX CUDA)
 
-
-set(CMAKE_CUDA_ARCHITECTURES 80)
+if (NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+  set(CMAKE_CUDA_ARCHITECTURES native CACHE STRING "CUDA architectures")
+endif()
 
 # 1) Find Python interpreter + development headers (for <Python.h>)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
