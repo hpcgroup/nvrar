@@ -43,10 +43,10 @@ message(STATUS "Using NVSHMEM_ROOT = ${NVSHMEM_ROOT}")
 
 # 5) Build exactly one Python extension module
 add_library(nvshmem_comm_cuda MODULE
-    src/nvshmem_comm/nvshmem_comm.cpp
-    src/nvshmem_comm/ll8_coll.cu
-    src/nvshmem_comm/simple_coll.cu
-    src/nvshmem_comm/nvshmem_comm_bindings.cpp   
+    src/nvshmem_comm.cpp
+    src/ll8_coll.cu
+    src/simple_coll.cu
+    src/nvshmem_comm_bindings.cpp   
 )
 
 # define TORCH_EXTENSION_NAME so pybind11 sees the right name:
