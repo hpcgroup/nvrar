@@ -110,7 +110,7 @@ def parse_size_list(csv: str) -> list:
 
 def detect_local_device(rank: int) -> int:
     # Prefer LOCAL_RANK (torchrun). Fallback to common MPI env vars if present.
-    for key in ("LOCAL_RANK"): 
+    for key in ("LOCAL_RANK",): 
         val = os.environ.get(key)
         if val is not None:
             try:
@@ -346,7 +346,6 @@ def main():
         if rank == 0:
             key_elems = str(num_elems)
             key_bytes = str(num_elems * dtype_size)
-            
             per_size[key_elems] = {
                 'elements': num_elems,
                 'bytes': num_elems * dtype_size,
