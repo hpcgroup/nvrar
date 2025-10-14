@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright 2025 Parallel Software and Systems Group, University of Maryland.
+# See the top-level LICENSE file for details.
+#
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 """
 Simple test to check if NVSHMEMCommWrapper constructor works and can get rank/world size.
 Run with: mpirun -np 4 python test_rank_worldsize.py
