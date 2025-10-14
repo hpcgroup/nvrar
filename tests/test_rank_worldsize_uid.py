@@ -18,16 +18,15 @@ import numpy as np
 # Add the build directory to the Python path so we can import the extension
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'build'))
 
-from yalis_nvshmem_collectives import HAS_NVSHMEM
-if HAS_NVSHMEM:
-  try:
-      from yalis_nvshmem_collectives import nvshmem_comm_cuda
-      print("✓ Successfully imported nvshmem_comm_cuda extension")
-  except ImportError as e:
-        print(f"✗ Failed to import nvshmem_comm_cuda extension: {e}")
-        sys.exit(1)
-else:
-    print("✗ NVSHMEM is not available")
+try:
+  from nvrar import nvshmem_comm_cuda
+  print("✓ Successfully imported nvshmem_comm_cuda extension")
+except ImportError as e:
+  print(f"✗ Failed to import nvshmem_comm_cuda extension: {e}")
+  sys.exit(1)
+
+if nvshmem_comm_cuda is None:
+    print("✗ NVRAR is not available")
     sys.exit(1)
 
 def test_allreduce():
