@@ -342,10 +342,11 @@ void RecursiveLL8Coll::allreduce_preallocated_impl(torch::Tensor& tensor,
                                                    cudaStream_t stream,
                                                    const std::string& alg) {
   size_t numel = tensor.numel();
+  KernelParams kp = get_kernel_params(id);
 
   // Size of each tensor after intra-node reduce scatter
   size_t numel_reduced = numel / npes_node_;
-  size_t chunk_elems_reduced = chunk_size_ / npes_node_;
+  size_t chunk_elems_reduced = kp.chunk_size / npes_node_;
 
   void* src_sym = tensor.data_ptr();
   Payload8B<T>* payload_scratch_send =
@@ -366,7 +367,7 @@ void RecursiveLL8Coll::allreduce_preallocated_impl(torch::Tensor& tensor,
                           &stride_size,
                           &seq_num,
                           &seq_num_signal};
-  dim3 gridDim(num_blocks_), blockDim(threads_per_block_);
+  dim3 gridDim(kp.num_blocks), blockDim(kp.threads_per_block);
 
   // Intra-node reduce scatter
   dispatch_intra_reducescatter<T>((T*)src_sym, (const T*)src_sym, numel_reduced,

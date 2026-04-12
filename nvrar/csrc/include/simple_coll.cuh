@@ -33,6 +33,10 @@ class RecursiveSimpleColl : public CollBase<RecursiveSimpleColl> {
   void set_kernel_params(int num_blocks, int threads_per_block,
                          size_t chunk_size);
 
+  KernelParams get_default_kernel_params() const {
+    return {num_blocks_, threads_per_block_, chunk_size_};
+  }
+
   template <typename T>
   void allreduce_preallocated_impl(torch::Tensor& tensor, uint64_t id,
                                    cudaStream_t stream, const std::string& alg);
@@ -87,6 +91,8 @@ class RecursiveSimpleColl : public CollBase<RecursiveSimpleColl> {
   int steps_;
   int steps_intra_;
   int steps_inter_;
+
+  uint64_t* ensure_chunk_signal(int num_blocks);
 
   std::unordered_map<uint64_t, void*> allocated_scratch_;
   std::unordered_map<uint64_t, uint32_t*> seq_nums_;

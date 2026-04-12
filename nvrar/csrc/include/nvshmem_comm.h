@@ -49,6 +49,8 @@ class NVSHMEMCommWrapper {
   // Configuration methods
   void set_kernel_params(Protocol protocol, int num_blocks,
                          int threads_per_block, size_t chunk_size);
+  void set_kernel_params_for_tensor(uint64_t id, int num_blocks,
+                                    int threads_per_block, size_t chunk_size);
 
   // Getter methods
   int get_rank() const { return rank_; }

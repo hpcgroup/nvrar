@@ -23,6 +23,12 @@ enum class Protocol : uint8_t {
   LL8,
 };
 
+struct KernelParams {
+  int num_blocks;
+  int threads_per_block;
+  size_t chunk_size;
+};
+
 class IColl {
  public:
   virtual ~IColl() noexcept = default;
@@ -40,6 +46,10 @@ class IColl {
 
   virtual void set_kernel_params(int num_blocks, int threads_per_block,
                                  size_t chunk_size) = 0;
+
+  virtual void set_kernel_params_for_tensor(uint64_t id, int num_blocks,
+                                            int threads_per_block,
+                                            size_t chunk_size) = 0;
 };
 
 // Abstract base class for protocol-specific collective operations
@@ -95,6 +105,7 @@ class CollBase : public IColl {
     derived()->deregister_tensor(id);
 
     allocated_tensors_.erase(id);
+    tensor_kernel_params_.erase(id);
   }
 
   void dispatch_allreduce_preallocated(torch::Tensor& t, uint64_t id,
@@ -120,12 +131,29 @@ class CollBase : public IColl {
     derived()->set_kernel_params(num_blocks, threads_per_block, chunk_size);
   }
 
+  void set_kernel_params_for_tensor(uint64_t id, int num_blocks,
+                                    int threads_per_block,
+                                    size_t chunk_size) override {
+    tensor_kernel_params_[id] = {num_blocks, threads_per_block, chunk_size};
+  }
+
  private:
   Derived* derived() { return static_cast<Derived*>(this); }
 
  protected:
+  KernelParams get_kernel_params(uint64_t id) {
+    auto it = tensor_kernel_params_.find(id);
+    if (it != tensor_kernel_params_.end()) {
+      return it->second;
+    }
+    return derived()->get_default_kernel_params();
+  }
+
   // Memory Pools for allocated tensors
   std::unordered_map<uint64_t, void*> allocated_tensors_;
+
+  // Per-tensor kernel parameter overrides
+  std::unordered_map<uint64_t, KernelParams> tensor_kernel_params_;
 
   // Next ID for allocated tensors
   std::atomic<uint64_t> next_id_;

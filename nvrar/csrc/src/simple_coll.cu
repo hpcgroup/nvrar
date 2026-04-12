@@ -154,6 +154,23 @@ void RecursiveSimpleColl::set_kernel_params(int num_blocks,
   }
 }
 
+uint64_t* RecursiveSimpleColl::ensure_chunk_signal(int num_blocks) {
+  size_t needed = num_blocks * steps_inter_;
+  if (needed <= chunk_signal_size_ && chunk_signal_) {
+    return chunk_signal_;
+  }
+  if (chunk_signal_) {
+    nvshmem_free(chunk_signal_);
+  }
+  chunk_signal_size_ = needed;
+  chunk_signal_ =
+      (uint64_t*)nvshmem_calloc(chunk_signal_size_, sizeof(uint64_t));
+  if (!chunk_signal_) {
+    throw std::runtime_error("Failed to allocate chunk signal memory");
+  }
+  return chunk_signal_;
+}
+
 template <typename T>
 void RecursiveSimpleColl::allreduce_preallocated_impl(torch::Tensor& tensor,
                                                       uint64_t id,
@@ -161,19 +178,21 @@ void RecursiveSimpleColl::allreduce_preallocated_impl(torch::Tensor& tensor,
                                                       const std::string& alg) {
   size_t numel = tensor.numel();
   size_t numel_reduced = numel / npes_node_;
+  KernelParams kp = get_kernel_params(id);
 
   size_t size_bytes = numel * tensor.element_size();
   size_t size_bytes_reduced = size_bytes / npes_node_;
 
-  size_t chunk_size_reduced = chunk_size_ / npes_node_;
+  size_t chunk_size_reduced = kp.chunk_size / npes_node_;
 
   void* src_sym = tensor.data_ptr();
   void* dst_sym = allocated_scratch_[id];
 
-  dim3 gridDim(num_blocks_), blockDim(threads_per_block_);
-  void* args[] = {&dst_sym,       &dst_sym,           &numel_reduced,
-                  &steps_,        &steps_intra_,      &steps_inter_,
-                  &chunk_signal_, &chunk_size_reduced};
+  uint64_t* signal = ensure_chunk_signal(kp.num_blocks);
+  dim3 gridDim(kp.num_blocks), blockDim(kp.threads_per_block);
+  void* args[] = {&dst_sym,  &dst_sym,      &numel_reduced,
+                  &steps_,   &steps_intra_, &steps_inter_,
+                  &signal,   &chunk_size_reduced};
 
   dispatch_intra_reducescatter((T*)dst_sym, (const T*)src_sym, numel_reduced,
                                stream);

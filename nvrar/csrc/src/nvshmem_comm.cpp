@@ -181,6 +181,19 @@ void NVSHMEMCommWrapper::set_kernel_params(Protocol protocol, int num_blocks,
   coll->set_kernel_params(num_blocks, threads_per_block, chunk_size);
 }
 
+void NVSHMEMCommWrapper::set_kernel_params_for_tensor(uint64_t id,
+                                                       int num_blocks,
+                                                       int threads_per_block,
+                                                       size_t chunk_size) {
+  if (tensor_to_protocol_map_.find(id) == tensor_to_protocol_map_.end()) {
+    throw std::runtime_error("Invalid tensor ID");
+  }
+  Protocol protocol = tensor_to_protocol_map_[id];
+  auto& coll = coll_map_[protocol];
+  coll->set_kernel_params_for_tensor(id, num_blocks, threads_per_block,
+                                     chunk_size);
+}
+
 torch::Tensor NVSHMEMCommWrapper::get_unique_id_bytes() {
   nvshmemx_uniqueid_t uid = NVSHMEMX_UNIQUEID_INITIALIZER;
   nvshmemx_get_uniqueid(&uid);

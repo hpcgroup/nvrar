@@ -28,6 +28,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
       .def("allocate_tensor", &NVSHMEMCommWrapper::allocate_tensor)
       .def("free_tensor", &NVSHMEMCommWrapper::free_tensor)
       .def("set_kernel_params", &NVSHMEMCommWrapper::set_kernel_params)
+      .def("set_kernel_params_for_tensor",
+           &NVSHMEMCommWrapper::set_kernel_params_for_tensor)
       .def("get_rank", &NVSHMEMCommWrapper::get_rank)
       .def("get_world_size", &NVSHMEMCommWrapper::get_world_size)
       .def("get_mype", &NVSHMEMCommWrapper::get_mype)

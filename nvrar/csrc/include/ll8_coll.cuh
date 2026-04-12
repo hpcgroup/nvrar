@@ -164,6 +164,10 @@ class RecursiveLL8Coll : public CollBase<RecursiveLL8Coll> {
     chunk_size_ = chunk_size;
   }
 
+  KernelParams get_default_kernel_params() const {
+    return {num_blocks_, threads_per_block_, chunk_size_};
+  }
+
   template <typename T>
   void allreduce_preallocated_impl(torch::Tensor& tensor, uint64_t id,
                                    cudaStream_t stream, const std::string& alg);
